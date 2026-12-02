@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COBALT REBOUND: The Deep Mine Challenge</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Background ambient canvas for menus -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Top Arcade HUD (visible during gameplay) -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-left">
+        <div class="hud-badge phase-badge">
+          <span class="label">PHASE</span>
+          <span id="hud-phase" class="value">01 / 20</span>
+        </div>
+        <div class="hud-title-block">
+          <div id="hud-phase-name" class="phase-name">Mine Awakening</div>
+          <div id="hud-phase-rule" class="phase-rule">Simple boundary capture</div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="territory-meter">
+          <div class="meter-header">
+            <span class="label">TERRITORY CAPTURED</span>
+            <span id="hud-territory-text" class="value cyan">0.0% / 35%</span>
+          </div>
+          <div class="meter-bar-track">
+            <div id="hud-territory-fill" class="meter-bar-fill"></div>
+            <div id="hud-territory-target" class="meter-target-marker"></div>
+            <div id="hud-territory-max" class="meter-max-marker hidden"></div>
+          </div>
+        </div>
+        <div class="hud-stat rebound-stat">
+          <span class="label">LOOP REBOUNDS</span>
+          <span id="hud-rebounds" class="value">0 / 0</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-stat">
+          <span class="label">SCORE</span>
+          <span id="hud-score" class="value">000000</span>
+        </div>
+        <div class="hud-stat">
+          <span class="label">TIME</span>
+          <span id="hud-timer" class="value">120s</span>
+        </div>
+        <div class="hud-stat">
+          <span class="label">SHIELDS</span>
+          <div id="hud-lives" class="lives-icons"></div>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-sfx" class="icon-btn" title="Toggle Sound Effects">SFX</button>
+          <button id="btn-music" class="icon-btn" title="Toggle Music">BGM</button>
+          <button id="btn-restart" class="icon-btn" title="Restart Phase (R)">↻</button>
+          <button id="btn-pause" class="icon-btn" title="Pause / Resume (P)">❚❚</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Playfield Stage -->
+    <main id="stage" class="stage hidden">
+      <div class="cabinet-frame">
+        <canvas id="game-canvas" width="800" height="520"></canvas>
+        <div id="toast-banner" class="toast-banner hidden"></div>
+      </div>
+
+      <!-- Bottom Control & Bumper Bar -->
+      <div class="control-bar">
+        <div class="control-group">
+          <span class="kit-label">PORTABLE BUMPERS:</span>
+          <span id="hud-bumpers" class="kit-count">2</span>
+          <button id="btn-bumper-mode" class="action-pill" title="Toggle Place Bumper Mode (B)">
+            [B] Place Bumper: OFF
+          </button>
+          <button id="btn-rotate-left" class="action-pill small" title="Rotate Bumper Left (Q)">⟲ Q</button>
+          <span id="hud-bumper-angle" class="angle-readout">45°</span>
+          <button id="btn-rotate-right" class="action-pill small" title="Rotate Bumper Right (E)">E ⟳</button>
+          <button id="btn-clear-bumpers" class="action-pill small" title="Recall All Portable Bumpers">Clear Kit</button>
+        </div>
+        <div class="control-group right-controls">
+          <button id="btn-abort-trail" class="action-pill warn hidden" title="Abort Stuck Trail">Abort Trail</button>
+          <span class="hint-text">
+            <b>Move:</b> Arrows/WASD &nbsp;|&nbsp; <b>Launch:</b> Space/Click &nbsp;|&nbsp;
+            <b>Bumper:</b> Right-Click/B &nbsp;|&nbsp; <b>Rotate:</b> Wheel/Q·E &nbsp;|&nbsp;
+            <b>P:</b> Pause &nbsp;|&nbsp; <b>R:</b> Restart &nbsp;|&nbsp; <b>Esc:</b> Menu
+          </span>
+        </div>
+      </div>
+
+      <!-- Mobile Touch Controls (auto-shown on touch / small screens) -->
+      <div id="mobile-controls" class="mobile-controls">
+        <div class="mobile-dpad">
+          <button class="m-btn" data-dir="up" aria-label="Move Up">▲</button>
+          <div class="mobile-dpad-mid">
+            <button class="m-btn" data-dir="left" aria-label="Move Left">◀</button>
+            <button class="m-btn" data-dir="down" aria-label="Move Down">▼</button>
+            <button class="m-btn" data-dir="right" aria-label="Move Right">▶</button>
+          </div>
+        </div>
+        <div class="mobile-actions">
+          <button id="btn-mobile-aim-left" class="m-btn">⟲ Aim</button>
+          <button id="btn-mobile-launch" class="m-btn primary">LAUNCH</button>
+          <button id="btn-mobile-aim-right" class="m-btn">Aim ⟳</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- MAIN MENU OVERLAY -->
+    <section id="screen-menu" class="overlay-screen">
+      <div class="menu-panel">
+        <div class="mine-emblem">◆ SECTOR 09 // COBALT PLANIMETER SYSTEM ◆</div>
+        <h1 class="game-title">COBALT REBOUND</h1>
+        <h2 class="game-subtitle">THE DEEP MINE CHALLENGE</h2>
+        <p class="menu-desc">
+          Pilot the gyroscopic <strong>Boundary Wheel</strong> across the Cobalt Alloy Planimeter Grid.
+          Bounce off <strong>angled bumper walls</strong>, weave closed boundary loops to lock in territory,
+          and survive surging <strong>magnetic ore tremors</strong> across 20 underground phases.
+        </p>
+
+        <div class="menu-stats-strip">
+          <div class="mini-stat">
+            <span class="label">PHASES CLEARED</span>
+            <span id="menu-cleared" class="value">0 / 20</span>
+          </div>
+          <div class="mini-stat">
+            <span class="label">STARS EARNED</span>
+            <span id="menu-stars" class="value">0 / 60</span>
+          </div>
+          <div class="mini-stat">
+            <span class="label">TOTAL SCORE</span>
+            <span id="menu-total-score" class="value">0</span>
+          </div>
+        </div>
+
+        <div class="menu-buttons">
+          <button id="btn-play-continue" class="btn-primary">LAUNCH MISSION</button>
+          <button id="btn-open-levels" class="btn-secondary">SELECT PHASE (1–20)</button>
+          <button id="btn-open-guide" class="btn-secondary">HOW TO PLAY & CONTROLS</button>
+        </div>
+
+        <div class="menu-audio-row">
+          <button id="menu-btn-sfx" class="action-pill">SFX: ON</button>
+          <button id="menu-btn-music" class="action-pill">MUSIC: ON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECT OVERLAY -->
+    <section id="screen-levels" class="overlay-screen hidden">
+      <div class="levels-panel">
+        <div class="panel-header">
+          <div>
+            <h2>MINE PHASE SELECTION</h2>
+            <p class="sub">20 Progressive Deep Mine Challenges</p>
+          </div>
+          <div class="panel-header-actions">
+            <button id="btn-unlock-all" class="action-pill">Unlock All Phases: OFF</button>
+            <button id="btn-reset-progress" class="action-pill warn">Reset Save</button>
+            <button id="btn-levels-back" class="btn-secondary small">BACK</button>
+          </div>
+        </div>
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY OVERLAY -->
+    <section id="screen-guide" class="overlay-screen hidden">
+      <div class="modal-panel guide-panel">
+        <h2>OPERATOR MANUAL</h2>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>1. Indirect Rebound Movement</h3>
+            <p>Dock along the safe Cobalt Perimeter, aim your trajectory sightline, and launch with <strong>Space</strong> or <strong>Left-Click</strong>. In open space, the Boundary Wheel travels straight and changes direction only by bouncing off <strong>Angled Bumper Walls</strong>.</p>
+          </div>
+          <div class="guide-card">
+            <h3>2. Portable Angled Bumpers</h3>
+            <p>Use <strong>Right-Click</strong> (or toggle <strong>[B] Place Bumper</strong>) to deploy portable bumpers anywhere on open grid cells. Hover or click bumpers and use <strong>Mouse Wheel</strong> or <strong>Q / E</strong> to rotate angles! Right-click a portable bumper to pick it back up.</p>
+          </div>
+          <div class="guide-card">
+            <h3>3. Closed-Loop Territory Capture</h3>
+            <p>Your trail must reconnect to the safe border/captured alloy (or cross itself to form a closed loop) to lock in territory. <strong>Unclosed trails never count!</strong> Some phases require 1, 2, or 3+ rebounds per loop.</p>
+          </div>
+          <div class="guide-card">
+            <h3>4. Magnetic Ore &amp; Tremors</h3>
+            <p>While docked on safe alloy, you are shielded. While drawing an unclosed trail, avoid touching <strong>Charged Cobalt Ores</strong>, <strong>Moving Ore Spheres</strong>, and active <strong>Magnetic Tremors / Waves</strong> (always telegraphed in advance!).</p>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-guide-back" class="btn-primary">GOT IT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE OVERLAY -->
+    <section id="screen-pause" class="overlay-screen hidden">
+      <div class="modal-panel compact">
+        <h2>SYSTEM PAUSED</h2>
+        <p id="pause-phase-label" class="sub">Phase 1 – Mine Awakening</p>
+        <div class="modal-buttons-vertical">
+          <button id="btn-resume" class="btn-primary">RESUME</button>
+          <button id="btn-pause-restart" class="btn-secondary">RESTART PHASE</button>
+          <button id="btn-pause-levels" class="btn-secondary">PHASE SELECT</button>
+          <button id="btn-pause-menu" class="btn-secondary">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE VICTORY OVERLAY -->
+    <section id="screen-victory" class="overlay-screen hidden">
+      <div class="modal-panel victory-panel">
+        <div class="mine-emblem cyan">◆ TERRITORY LOCKED ◆</div>
+        <h2 id="victory-title">PHASE COMPLETE!</h2>
+        <p id="victory-subtitle" class="sub">Mine Awakening Cleared</p>
+        <div id="victory-stars" class="stars-display">★★★</div>
+        <div class="results-grid results-grid-4">
+          <div class="result-item">
+            <span class="label">TERRITORY</span>
+            <span id="res-territory" class="value">0%</span>
+          </div>
+          <div class="result-item">
+            <span class="label">LIVES LEFT</span>
+            <span id="res-lives" class="value">3 / 3</span>
+          </div>
+          <div class="result-item">
+            <span class="label">TIME BONUS</span>
+            <span id="res-time-bonus" class="value">+0</span>
+          </div>
+          <div class="result-item">
+            <span class="label">TOTAL SCORE</span>
+            <span id="res-score" class="value cyan">0</span>
+          </div>
+        </div>
+        <div id="res-breakdown" class="score-breakdown"></div>
+        <div class="modal-actions">
+          <button id="btn-next-phase" class="btn-primary">NEXT PHASE</button>
+          <button id="btn-victory-replay" class="btn-secondary">REPLAY</button>
+          <button id="btn-victory-levels" class="btn-secondary">PHASES</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRAND VICTORY (PHASE 20) OVERLAY -->
+    <section id="screen-grand-victory" class="overlay-screen hidden">
+      <div class="modal-panel grand champion-panel">
+        <div class="champion-crest">★</div>
+        <div class="mine-emblem gold">★ SECTOR 09 CONQUERED ★</div>
+        <h2 class="gold-text">COBALT MINE CHAMPION!</h2>
+        <p class="menu-desc">
+          You have conquered all 20 phases of the Deep Mine Challenge, mastered indirect magnetic rebounds,
+          and stabilized the Cobalt Core!
+        </p>
+        <div id="grand-stars" class="stars-display">★★★</div>
+        <div class="results-grid">
+          <div class="result-item">
+            <span class="label">PHASE 20 SCORE</span>
+            <span id="grand-phase-score" class="value">0</span>
+          </div>
+          <div class="result-item">
+            <span class="label">CAMPAIGN SCORE</span>
+            <span id="grand-total-score" class="value gold-text">0</span>
+          </div>
+          <div class="result-item">
+            <span class="label">TOTAL STARS</span>
+            <span id="grand-total-stars" class="value">0 / 60</span>
+          </div>
+        </div>
+        <div id="grand-phases-grid" class="grand-phases-grid"></div>
+        <div class="modal-actions">
+          <button id="btn-grand-play-again" class="btn-primary">PLAY AGAIN</button>
+          <button id="btn-grand-levels" class="btn-secondary">PHASE SELECT</button>
+          <button id="btn-grand-menu" class="btn-secondary">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER OVERLAY -->
+    <section id="screen-gameover" class="overlay-screen hidden">
+      <div class="modal-panel danger">
+        <div class="mine-emblem red">▲ CONTAINMENT BREACH ▲</div>
+        <h2>GAME OVER</h2>
+        <p id="gameover-reason" class="sub">All Cobalt Shields Depleted</p>
+        <div class="results-grid">
+          <div class="result-item">
+            <span class="label">CAPTURED</span>
+            <span id="go-territory" class="value">0%</span>
+          </div>
+          <div class="result-item">
+            <span class="label">TARGET</span>
+            <span id="go-target" class="value">50%</span>
+          </div>
+          <div class="result-item">
+            <span class="label">SCORE</span>
+            <span id="go-score" class="value">0</span>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-go-retry" class="btn-primary">RETRY PHASE</button>
+          <button id="btn-go-levels" class="btn-secondary">PHASE SELECT</button>
+          <button id="btn-go-menu" class="btn-secondary">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/phases.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/grid.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

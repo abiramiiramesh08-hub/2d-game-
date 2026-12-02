@@ -1,0 +1,537 @@
+window.CobaltRenderer = (() => {
+  const { WIDTH, HEIGHT } = window.CobaltPhysics;
+  const { COLS, ROWS, CELL, EMPTY, CAPTURED, OBSTACLE, TRAIL } = window.CobaltGrid;
+
+  // Ambient floating magnetic ore particles inside the mine
+  const ambientDust = Array.from({ length: 42 }, () => ({
+    x: Math.random() * WIDTH,
+    y: Math.random() * HEIGHT,
+    vx: (Math.random() - 0.5) * 14,
+    vy: -6 - Math.random() * 14,
+    r: 1 + Math.random() * 2.1,
+    phase: Math.random() * Math.PI * 2
+  }));
+
+  function updateAmbient(dt) {
+    for (const p of ambientDust) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.phase += dt * 2.2;
+      if (p.y < -6) { p.y = HEIGHT + 6; p.x = Math.random() * WIDTH; }
+      if (p.x < -6) p.x = WIDTH + 6;
+      if (p.x > WIDTH + 6) p.x = -6;
+    }
+  }
+
+  function render(ctx, state, time) {
+    ctx.save();
+
+    // Camera shake on tremor / collision
+    if (state.shake > 0.2) {
+      const sx = (Math.random() - 0.5) * state.shake;
+      const sy = (Math.random() - 0.5) * state.shake;
+      ctx.translate(sx, sy);
+    }
+
+    // 1. Deep underground mine cavern backdrop
+    const bgGrad = ctx.createRadialGradient(WIDTH * 0.5, HEIGHT * 0.45, 40, WIDTH * 0.5, HEIGHT * 0.5, WIDTH * 0.72);
+    bgGrad.addColorStop(0, "#091733");
+    bgGrad.addColorStop(0.65, "#050d20");
+    bgGrad.addColorStop(1, "#020610");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // Subtle deep-mine industrial strata ribs
+    ctx.strokeStyle = "rgba(29, 111, 255, 0.06)";
+    ctx.lineWidth = 2;
+    for (let x = -80; x < WIDTH + 120; x += 120) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + 90, HEIGHT);
+      ctx.stroke();
+    }
+
+    // 2. Cobalt Alloy Planimeter Grid lines
+    ctx.lineWidth = 1;
+    for (let c = 0; c <= COLS; c++) {
+      const x = c * CELL;
+      ctx.strokeStyle = c % 5 === 0 ? "rgba(0, 240, 255, 0.16)" : "rgba(29, 111, 255, 0.08)";
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, HEIGHT);
+      ctx.stroke();
+    }
+    for (let r = 0; r <= ROWS; r++) {
+      const y = r * CELL;
+      ctx.strokeStyle = r % 5 === 0 ? "rgba(0, 240, 255, 0.16)" : "rgba(29, 111, 255, 0.08)";
+      ctx.beginPath();
+      ctx.lineTo(0, y);
+      ctx.moveTo(0, y);
+      ctx.lineTo(WIDTH, y);
+      ctx.stroke();
+    }
+
+    // 3. Ambient magnetic ore dust motes
+    for (const p of ambientDust) {
+      const alpha = 0.22 + 0.25 * Math.sin(p.phase);
+      ctx.fillStyle = `rgba(0, 240, 255, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 4. Captured Cobalt Alloy Territory + Structural Obstacles
+    const grid = state.grid;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const val = grid.cells[r * COLS + c];
+        const x = c * CELL;
+        const y = r * CELL;
+
+        if (val === CAPTURED) {
+          ctx.fillStyle = "rgba(18, 102, 224, 0.36)";
+          ctx.fillRect(x, y, CELL, CELL);
+          ctx.strokeStyle = "rgba(0, 240, 255, 0.22)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, CELL - 1, CELL - 1);
+        } else if (val === OBSTACLE) {
+          // Industrial metallic mining pillar
+          const pGrad = ctx.createLinearGradient(x, y, x + CELL, y + CELL);
+          pGrad.addColorStop(0, "#2f4368");
+          pGrad.addColorStop(1, "#162238");
+          ctx.fillStyle = pGrad;
+          ctx.fillRect(x + 1, y + 1, CELL - 2, CELL - 2);
+          ctx.strokeStyle = "#5d82ba";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 1.5, y + 1.5, CELL - 3, CELL - 3);
+          ctx.fillStyle = "rgba(0, 240, 255, 0.35)";
+          ctx.fillRect(x + 4, y + 4, 3, 3);
+        }
+      }
+    }
+
+    // Capture crystallization flash animation
+    for (const f of grid.capturedFlash) {
+      const alpha = Math.max(0, 1 - f.age / 0.55) * 0.7;
+      ctx.fillStyle = `rgba(110, 250, 255, ${alpha.toFixed(3)})`;
+      ctx.fillRect(f.col * CELL, f.row * CELL, CELL, CELL);
+    }
+
+    // 5. Active Unclosed Boundary Trail
+    if (grid.trailCells.length > 0) {
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.shadowColor = "#00f0ff";
+      ctx.shadowBlur = 12;
+
+      // Highlight trail cells subtly
+      ctx.fillStyle = "rgba(0, 240, 255, 0.14)";
+      for (const t of grid.trailCells) {
+        ctx.fillRect(t.col * CELL + 2, t.row * CELL + 2, CELL - 4, CELL - 4);
+      }
+
+      // Draw continuous neon energy tether through trail centers
+      ctx.strokeStyle = "#5cf7ff";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      grid.trailCells.forEach((t, i) => {
+        const cx = t.col * CELL + CELL * 0.5;
+        const cy = t.row * CELL + CELL * 0.5;
+        if (i === 0) ctx.moveTo(cx, cy);
+        else ctx.lineTo(cx, cy);
+      });
+      ctx.lineTo(state.wheel.x, state.wheel.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 6. Magnetic Waves (Telegraphed + Active)
+    for (const w of state.activeWaves) {
+      ctx.save();
+      if (w.state === "WARN") {
+        const pulse = 0.25 + 0.2 * Math.sin(time * 16);
+        ctx.fillStyle = `rgba(255, 170, 43, ${pulse})`;
+        if (w.axis === "H") {
+          ctx.fillRect(0, w.pos - w.thickness * 0.5, WIDTH, w.thickness);
+          ctx.strokeStyle = "#ffaa2b";
+          ctx.setLineDash([8, 6]);
+          ctx.strokeRect(0, w.pos - w.thickness * 0.5, WIDTH, w.thickness);
+        } else {
+          ctx.fillRect(w.pos - w.thickness * 0.5, 0, w.thickness, HEIGHT);
+          ctx.strokeStyle = "#ffaa2b";
+          ctx.setLineDash([8, 6]);
+          ctx.strokeRect(w.pos - w.thickness * 0.5, 0, w.thickness, HEIGHT);
+        }
+      } else {
+        ctx.shadowColor = "#ff3864";
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = "rgba(255, 56, 100, 0.42)";
+        if (w.axis === "H") {
+          ctx.fillRect(0, w.pos - w.thickness * 0.5, WIDTH, w.thickness);
+          ctx.fillStyle = "rgba(255, 185, 210, 0.85)";
+          ctx.fillRect(0, w.pos - 3, WIDTH, 6);
+        } else {
+          ctx.fillRect(w.pos - w.thickness * 0.5, 0, w.thickness, HEIGHT);
+          ctx.fillStyle = "rgba(255, 185, 210, 0.85)";
+          ctx.fillRect(w.pos - 3, 0, 6, HEIGHT);
+        }
+      }
+      ctx.restore();
+    }
+
+    // 7. Magnetic Ore Tremor Rings (Telegraphed + Active)
+    for (const tr of state.activeTremors) {
+      ctx.save();
+      if (tr.state === "WARN") {
+        const progress = 1 - tr.timer / tr.warnTime;
+        const pulse = 0.3 + 0.25 * Math.sin(time * 18);
+        ctx.fillStyle = `rgba(255, 170, 43, ${(pulse * 0.35).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.y, tr.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#ffaa2b";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.y, tr.radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Shrinking timing ring inside
+        ctx.setLineDash([]);
+        ctx.strokeStyle = "rgba(255, 220, 120, 0.85)";
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.y, Math.max(4, tr.radius * (1 - progress)), 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        const fade = Math.max(0.2, tr.timer / tr.activeTime);
+        ctx.shadowColor = "#ff3864";
+        ctx.shadowBlur = 22;
+        const tGrad = ctx.createRadialGradient(tr.x, tr.y, 4, tr.x, tr.y, tr.radius);
+        tGrad.addColorStop(0, `rgba(255, 150, 185, ${(0.75 * fade).toFixed(2)})`);
+        tGrad.addColorStop(0.65, `rgba(255, 56, 100, ${(0.45 * fade).toFixed(2)})`);
+        tGrad.addColorStop(1, "rgba(255, 56, 100, 0)");
+        ctx.fillStyle = tGrad;
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.y, tr.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = `rgba(255, 85, 130, ${fade.toFixed(2)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.y, tr.radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 8. Static Charged Cobalt Ore Crystals
+    for (const so of state.staticOres) {
+      const cx = so.col * CELL + CELL * 0.5;
+      const cy = so.row * CELL + CELL * 0.5;
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (so.harvested) {
+        ctx.rotate(time * 0.6);
+        ctx.fillStyle = "rgba(0, 240, 255, 0.65)";
+        ctx.strokeStyle = "#9cfaff";
+        ctx.lineWidth = 1.5;
+        drawCrystal(ctx, 8);
+      } else {
+        const pulse = 1 + 0.14 * Math.sin(time * 5 + so.col);
+        ctx.shadowColor = "#ff3864";
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = "rgba(255, 56, 100, 0.18)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 14 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.rotate(time * 1.1 + so.row);
+        ctx.fillStyle = "#b829ff";
+        ctx.strokeStyle = "#ff6896";
+        ctx.lineWidth = 2;
+        drawCrystal(ctx, 10);
+      }
+      ctx.restore();
+    }
+
+    // 9. Moving Magnetic Ore Spheres
+    for (const mo of state.movingOres) {
+      if (mo.neutralized) continue;
+      ctx.save();
+      ctx.translate(mo.x, mo.y);
+      ctx.shadowColor = "#ff3864";
+      ctx.shadowBlur = 16;
+
+      // Rotating magnetic orbit ring
+      ctx.strokeStyle = "rgba(255, 110, 160, 0.7)";
+      ctx.lineWidth = 1.5;
+      ctx.save();
+      ctx.rotate(time * 3);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, mo.r + 5, mo.r - 2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      const oGrad = ctx.createRadialGradient(-3, -3, 2, 0, 0, mo.r);
+      oGrad.addColorStop(0, "#ffd4e5");
+      oGrad.addColorStop(0.5, "#ff3864");
+      oGrad.addColorStop(1, "#6b0830");
+      ctx.fillStyle = oGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, mo.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 10. Boss Core (Phase 20)
+    if (state.bossCore) {
+      const bc = state.bossCore;
+      ctx.save();
+      ctx.translate(bc.x, bc.y);
+      ctx.shadowColor = "#ff3864";
+      ctx.shadowBlur = 24;
+
+      // Outer rotating shield rings
+      ctx.strokeStyle = "#ffaa2b";
+      ctx.lineWidth = 3;
+      ctx.save();
+      ctx.rotate(time * 1.4);
+      ctx.setLineDash([14, 8]);
+      ctx.beginPath();
+      ctx.arc(0, 0, bc.r + 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = "#00f0ff";
+      ctx.lineWidth = 2;
+      ctx.save();
+      ctx.rotate(-time * 2.1);
+      ctx.setLineDash([10, 10]);
+      ctx.beginPath();
+      ctx.arc(0, 0, bc.r + 4, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      const coreGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, bc.r);
+      coreGrad.addColorStop(0, "#ffffff");
+      coreGrad.addColorStop(0.35, "#ff5588");
+      coreGrad.addColorStop(1, "#45062b");
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, bc.r - 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 11. Angled Bumper Walls
+    for (const b of state.bumpers) {
+      drawBumper(ctx, b, b === state.hoveredBumper, false);
+    }
+
+    // Ghost preview for portable bumper placement
+    if (state.bumperPreview && state.bumperPreview.visible) {
+      drawBumper(ctx, state.bumperPreview, false, true, state.bumperPreview.valid);
+    }
+
+    // 12. Predictive Rebound Trajectory Sightline (when docked)
+    if (state.wheel.docked && state.trajectoryPreview) {
+      const { points, bouncePoints } = state.trajectoryPreview;
+      ctx.save();
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.lineDashOffset = -time * 40;
+      ctx.beginPath();
+      points.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      for (const bp of bouncePoints) {
+        ctx.fillStyle = "#ffd447";
+        ctx.beginPath();
+        ctx.arc(bp.x, bp.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 13. Boundary Wheel
+    drawWheel(ctx, state.wheel, time);
+
+    // 14. Spark & Capture Particles
+    for (const p of state.particles) {
+      const alpha = Math.max(0, 1 - p.age / p.life);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 15. Floating Score / Status Popups
+    ctx.font = "bold 14px Consolas, monospace";
+    ctx.textAlign = "center";
+    for (const pop of state.popups) {
+      const alpha = Math.max(0, 1 - pop.age / pop.life);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = pop.color || "#00f0ff";
+      ctx.shadowColor = "rgba(0,0,0,0.9)";
+      ctx.shadowBlur = 4;
+      ctx.fillText(pop.text, pop.x, pop.y);
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+
+    // 16. Outer Cobalt Alloy Perimeter Rail Frame
+    ctx.strokeStyle = "#00f0ff";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(1.5, 1.5, WIDTH - 3, HEIGHT - 3);
+
+    // Corner industrial anchors
+    const corners = [[6, 6], [WIDTH - 6, 6], [6, HEIGHT - 6], [WIDTH - 6, HEIGHT - 6]];
+    for (const [cx, cy] of corners) {
+      ctx.fillStyle = "#8ceeff";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function drawCrystal(ctx, size) {
+    ctx.beginPath();
+    ctx.moveTo(0, -size);
+    ctx.lineTo(size * 0.75, -size * 0.2);
+    ctx.lineTo(size * 0.55, size * 0.85);
+    ctx.lineTo(-size * 0.55, size * 0.85);
+    ctx.lineTo(-size * 0.75, -size * 0.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  function drawBumper(ctx, bumper, isHovered, isGhost, isValid = true) {
+    const { ax, ay, bx, by } = window.CobaltPhysics.getBumperEndpoints(bumper);
+    ctx.save();
+    ctx.lineCap = "round";
+
+    if (isGhost) {
+      ctx.globalAlpha = 0.55;
+      ctx.strokeStyle = isValid ? "#00f0ff" : "#ff3864";
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    const flash = bumper.flash > 0;
+    const isPortable = bumper.portable;
+    const baseColor = flash
+      ? "#ffffff"
+      : isPortable
+        ? "#00f0ff"
+        : bumper.rotatable
+          ? "#ffd447"
+          : "#4d94ff";
+
+    ctx.shadowColor = baseColor;
+    ctx.shadowBlur = flash ? 22 : isHovered ? 16 : 10;
+
+    // Outer neon bumper bar
+    ctx.strokeStyle = baseColor;
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+
+    // Inner metallic core
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = flash ? "#c9ffff" : "#0b1a36";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+
+    // Center hub marker (shows portable or rotatable pivot)
+    ctx.fillStyle = isPortable ? "#00f0ff" : bumper.rotatable ? "#ffd447" : "#89b8ff";
+    ctx.beginPath();
+    ctx.arc(bumper.x, bumper.y, isHovered ? 5.5 : 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // End caps
+    ctx.fillStyle = "#e6f7ff";
+    ctx.beginPath();
+    ctx.arc(ax, ay, 2.5, 0, Math.PI * 2);
+    ctx.arc(bx, by, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawWheel(ctx, wheel, time) {
+    ctx.save();
+    ctx.translate(wheel.x, wheel.y);
+
+    // Invulnerability blink
+    if (wheel.invuln > 0 && Math.floor(time * 16) % 2 === 0) {
+      ctx.globalAlpha = 0.45;
+    }
+
+    // Outer glow halo
+    ctx.shadowColor = wheel.docked ? "#00f0ff" : "#45c4ff";
+    ctx.shadowBlur = wheel.docked ? 16 : 22;
+
+    // Docked pulsing shield ring
+    if (wheel.docked) {
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, wheel.r + 5 + Math.sin(time * 5) * 1.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Gyroscopic spinning wheel tire
+    const wGrad = ctx.createRadialGradient(-2, -2, 2, 0, 0, wheel.r);
+    wGrad.addColorStop(0, "#ffffff");
+    wGrad.addColorStop(0.45, "#00f0ff");
+    wGrad.addColorStop(1, "#0d47a1");
+    ctx.fillStyle = wGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, wheel.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rotating inner spokes
+    ctx.shadowBlur = 0;
+    ctx.rotate(wheel.spin);
+    ctx.strokeStyle = "#041229";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * (wheel.r - 1), Math.sin(a) * (wheel.r - 1));
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(0, 0, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  return { updateAmbient, render };
+})();
