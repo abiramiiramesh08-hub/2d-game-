@@ -502,6 +502,17 @@ window.CobaltRenderer = (() => {
       ctx.stroke();
     }
 
+    // Subtle start-movement ripple ring
+    if (wheel.movePulse > 0) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(110, 250, 255, ${(wheel.movePulse * 0.6).toFixed(3)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, wheel.r + 4 + (1 - wheel.movePulse) * 14, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Gyroscopic spinning wheel tire
     const wGrad = ctx.createRadialGradient(-2, -2, 2, 0, 0, wheel.r);
     wGrad.addColorStop(0, "#ffffff");

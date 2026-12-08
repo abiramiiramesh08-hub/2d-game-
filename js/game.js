@@ -226,6 +226,8 @@
         docked: true,
         invuln: 0,
         trailGrace: 0,
+        movePulse: 0,
+        wasMoving: false,
         aimAngle: Math.PI * 0.35,
         lastDockX: WIDTH * 0.5,
         lastDockY: 10,
@@ -419,6 +421,8 @@
     for (const b of state.bumpers) b.hitCooldown = 0;
 
     window.CobaltAudio.sfxLaunch();
+    w.movePulse = 1.0;
+    spawnParticles(w.x, w.y, "#5cf7ff", 8, 90);
     syncHUD();
     syncControlBar();
   }
@@ -795,6 +799,7 @@
 
     if (w.invuln > 0) w.invuln = Math.max(0, w.invuln - dt);
     if (w.trailGrace > 0) w.trailGrace = Math.max(0, w.trailGrace - dt);
+    if (w.movePulse > 0) w.movePulse = Math.max(0, w.movePulse - dt * 3.0);
     if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
 
     // Decay bumper flash & hit cooldown
@@ -927,6 +932,7 @@
       if (keys.has("ArrowUp") || keys.has("KeyW") || mobileMoveDir === "up") iy -= 1;
       if (keys.has("ArrowDown") || keys.has("KeyS") || mobileMoveDir === "down") iy += 1;
 
+      let movedThisFrame = false;
       if (ix !== 0 || iy !== 0) {
         const len = Math.hypot(ix, iy);
         const dockSpeed = 255;
@@ -950,6 +956,11 @@
         }
 
         if (moved) {
+          movedThisFrame = true;
+          if (!w.wasMoving) {
+            w.movePulse = 0.85;
+            spawnParticles(w.x, w.y, "#5cf7ff", 5, 65);
+          }
           w.spin += dockSpeed * dt * 0.05;
           w.lastDockX = w.x;
           w.lastDockY = w.y;
@@ -961,6 +972,7 @@
           w.aimAngle += diff * Math.min(1, dt * 4.5);
         }
       }
+      w.wasMoving = movedThisFrame;
 
       // Keyboard / Mobile fine-aim rotation
       let aimRot = mobileAimDelta;
