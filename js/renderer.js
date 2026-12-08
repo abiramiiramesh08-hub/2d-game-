@@ -33,16 +33,16 @@ window.CobaltRenderer = (() => {
       ctx.translate(sx, sy);
     }
 
-    // 1. Deep underground mine cavern backdrop
+    // 1. Deep underground mine cavern backdrop (clean high-contrast obsidian-cobalt)
     const bgGrad = ctx.createRadialGradient(WIDTH * 0.5, HEIGHT * 0.45, 40, WIDTH * 0.5, HEIGHT * 0.5, WIDTH * 0.72);
-    bgGrad.addColorStop(0, "#091733");
-    bgGrad.addColorStop(0.65, "#050d20");
-    bgGrad.addColorStop(1, "#020610");
+    bgGrad.addColorStop(0, "#081326");
+    bgGrad.addColorStop(0.65, "#030814");
+    bgGrad.addColorStop(1, "#010308");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
     // Subtle deep-mine industrial strata ribs
-    ctx.strokeStyle = "rgba(29, 111, 255, 0.06)";
+    ctx.strokeStyle = "rgba(29, 111, 255, 0.04)";
     ctx.lineWidth = 2;
     for (let x = -80; x < WIDTH + 120; x += 120) {
       ctx.beginPath();
