@@ -230,26 +230,33 @@ window.CobaltRenderer = (() => {
     for (const so of state.staticOres) {
       const cx = so.col * CELL + CELL * 0.5;
       const cy = so.row * CELL + CELL * 0.5;
+      const distToWheel = Math.hypot(state.wheel.x - cx, state.wheel.y - cy);
+      const prox = Math.max(0, 1 - distToWheel / 130);
+
       ctx.save();
       ctx.translate(cx, cy);
       if (so.harvested) {
+        if (prox > 0.05) {
+          ctx.shadowColor = "#00f0ff";
+          ctx.shadowBlur = 6 + prox * 12;
+        }
         ctx.rotate(time * 0.6);
-        ctx.fillStyle = "rgba(0, 240, 255, 0.65)";
+        ctx.fillStyle = `rgba(0, 240, 255, ${(0.65 + prox * 0.25).toFixed(2)})`;
         ctx.strokeStyle = "#9cfaff";
         ctx.lineWidth = 1.5;
         drawCrystal(ctx, 8);
       } else {
         const pulse = 1 + 0.14 * Math.sin(time * 5 + so.col);
-        ctx.shadowColor = "#ff3864";
-        ctx.shadowBlur = 12;
-        ctx.fillStyle = "rgba(255, 56, 100, 0.18)";
+        ctx.shadowColor = prox > 0.25 ? "#ff77aa" : "#ff3864";
+        ctx.shadowBlur = 12 + prox * 16;
+        ctx.fillStyle = `rgba(255, 80, 130, ${(0.18 + prox * 0.24).toFixed(2)})`;
         ctx.beginPath();
-        ctx.arc(0, 0, 14 * pulse, 0, Math.PI * 2);
+        ctx.arc(0, 0, (14 + prox * 4) * pulse, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.rotate(time * 1.1 + so.row);
-        ctx.fillStyle = "#b829ff";
-        ctx.strokeStyle = "#ff6896";
+        ctx.fillStyle = prox > 0.4 ? "#d45bff" : "#b829ff";
+        ctx.strokeStyle = prox > 0.4 ? "#ff9ec2" : "#ff6896";
         ctx.lineWidth = 2;
         drawCrystal(ctx, 10);
       }
