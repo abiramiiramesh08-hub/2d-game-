@@ -219,13 +219,21 @@ html, body {
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
-  transition: 0.15s ease;
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.12s ease;
 }
 
 .icon-btn:hover {
   border-color: var(--cyan);
-  background: rgba(29, 111, 255, 0.35);
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
+  background: rgba(29, 111, 255, 0.42);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+}
+
+.icon-btn:active {
+  background: rgba(0, 240, 255, 0.28);
+  border-color: #b8fcff;
+  color: #ffffff;
+  transform: scale(0.96);
 }
 
 .icon-btn.muted {
@@ -369,12 +377,21 @@ html, body {
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.15s ease;
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.12s ease;
 }
 
 .action-pill:hover {
   border-color: var(--cyan);
-  background: rgba(29, 111, 255, 0.35);
+  background: rgba(29, 111, 255, 0.42);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
+}
+
+.action-pill:active {
+  background: rgba(0, 240, 255, 0.28);
+  border-color: #b8fcff;
+  color: #ffffff;
+  transform: scale(0.97);
 }
 
 .action-pill.active {
@@ -541,7 +558,12 @@ html, body {
   font-weight: 800;
   letter-spacing: 1px;
   cursor: pointer;
-  transition: 0.16s ease;
+  transition: background 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.14s ease;
 }
 
 .btn-primary {
@@ -553,8 +575,18 @@ html, body {
 
 .btn-primary:hover {
   transform: translateY(-1px);
-  background: linear-gradient(135deg, #2eeeff, #94fbff);
-  box-shadow: 0 0 30px rgba(0, 240, 255, 0.7);
+  background: linear-gradient(135deg, #3cf0ff, #a3fcff);
+  color: #010712;
+  border-color: #ffffff;
+  box-shadow: 0 0 30px rgba(0, 240, 255, 0.72);
+}
+
+.btn-primary:active {
+  transform: translateY(1px) scale(0.985);
+  background: linear-gradient(135deg, #00b8d4, #2eeeff);
+  color: #020b1a;
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
 }
 
 .btn-secondary {
@@ -564,9 +596,19 @@ html, body {
 }
 
 .btn-secondary:hover {
+  transform: translateY(-1px);
   border-color: var(--cyan);
   background: rgba(24, 62, 130, 0.95);
   color: #ffffff;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.32);
+}
+
+.btn-secondary:active {
+  transform: translateY(1px) scale(0.985);
+  border-color: #b8fcff;
+  background: rgba(0, 184, 212, 0.35);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
 }
 
 .btn-secondary.small {
@@ -864,6 +906,18 @@ html, body {
   font-size: 0.85rem;
   font-weight: 700;
   touch-action: manipulation;
+  transition: background 0.22s ease, background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.12s ease;
+}
+
+.m-btn:hover {
+  border-color: var(--cyan);
+  background: rgba(29, 111, 255, 0.42);
+  color: #ffffff;
+}
+
+.m-btn:active {
+  background: rgba(0, 240, 255, 0.28);
+  transform: scale(0.96);
 }
 
 .m-btn.primary {
@@ -871,6 +925,17 @@ html, body {
   color: #020b1a;
   border-color: #b8fcff;
   padding: 12px 18px;
+}
+
+.m-btn.primary:hover {
+  background: linear-gradient(135deg, #3cf0ff, #a3fcff);
+  color: #010712;
+}
+
+.m-btn.primary:active {
+  background: linear-gradient(135deg, #00b8d4, #2eeeff);
+  color: #020b1a;
+  transform: scale(0.96);
 }
 
 @media (hover: none) and (pointer: coarse), (max-width: 720px) {
