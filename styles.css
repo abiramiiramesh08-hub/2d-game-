@@ -12,6 +12,10 @@
   --steel: #4a6085;
   --text: #e6f2ff;
   --text-dim: #8aa4cc;
+  --ui-border: rgba(0, 229, 255, 0.5);
+  --ui-border-subtle: rgba(0, 229, 255, 0.32);
+  --radius-panel: 12px;
+  --radius-card: 10px;
   --border-glow: 0 0 18px rgba(0, 240, 255, 0.25);
 }
 
@@ -63,8 +67,8 @@ html, body {
   margin-top: 8px;
   padding: 8px 16px;
   background: linear-gradient(180deg, rgba(11, 23, 48, 0.95), rgba(6, 13, 28, 0.92));
-  border: 1px solid rgba(0, 240, 255, 0.35);
-  border-radius: 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-panel);
   box-shadow: var(--border-glow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
@@ -80,8 +84,8 @@ html, body {
 
 .phase-badge {
   background: linear-gradient(135deg, #102a5c, #0a1b3d);
-  border: 1px solid var(--cyan);
-  border-radius: 8px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-card);
   padding: 4px 10px;
   display: flex;
   flex-direction: column;
@@ -276,9 +280,9 @@ html, body {
 .cabinet-frame {
   position: relative;
   padding: 8px;
-  border-radius: 12px;
+  border-radius: var(--radius-panel);
   background: linear-gradient(145deg, #1b2a47, #0c1528);
-  border: 2px solid rgba(0, 240, 255, 0.45);
+  border: 2px solid var(--ui-border);
   box-shadow: 0 0 32px rgba(0, 140, 255, 0.25), inset 0 0 16px rgba(0, 0, 0, 0.8);
   display: flex;
   align-items: center;
@@ -305,12 +309,12 @@ html, body {
   left: 50%;
   transform: translateX(-50%);
   padding: 7px 18px;
-  border-radius: 999px;
+  border-radius: var(--radius-card);
   font-size: 0.86rem;
   font-weight: 700;
   letter-spacing: 0.8px;
   background: rgba(6, 17, 40, 0.92);
-  border: 1px solid var(--cyan);
+  border: 1px solid var(--ui-border);
   color: var(--cyan);
   box-shadow: 0 0 18px rgba(0, 240, 255, 0.4);
   pointer-events: none;
@@ -341,8 +345,8 @@ html, body {
   gap: 8px;
   padding: 6px 12px;
   background: rgba(8, 17, 36, 0.9);
-  border: 1px solid rgba(74, 96, 133, 0.55);
-  border-radius: 8px;
+  border: 1px solid var(--ui-border-subtle);
+  border-radius: var(--radius-card);
   font-size: 0.78rem;
 }
 
@@ -445,8 +449,8 @@ html, body {
 
 .menu-panel, .modal-panel, .levels-panel {
   background: linear-gradient(165deg, rgba(12, 24, 52, 0.96), rgba(6, 13, 30, 0.97));
-  border: 1px solid rgba(0, 240, 255, 0.45);
-  border-radius: 14px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-panel);
   box-shadow: 0 0 40px rgba(0, 140, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   padding: 28px 32px;
   text-align: center;
@@ -567,8 +571,8 @@ html, body {
 
 .mini-stat, .result-item {
   background: rgba(7, 15, 34, 0.85);
-  border: 1px solid rgba(74, 96, 133, 0.5);
-  border-radius: 8px;
+  border: 1px solid var(--ui-border-subtle);
+  border-radius: var(--radius-card);
   padding: 10px 8px;
 }
 
@@ -719,8 +723,8 @@ html, body {
 
 .level-card {
   background: var(--bg-card);
-  border: 1px solid rgba(0, 240, 255, 0.3);
-  border-radius: 10px;
+  border: 1px solid var(--ui-border-subtle);
+  border-radius: var(--radius-card);
   padding: 10px 12px;
   cursor: pointer;
   transition: 0.15s ease;
@@ -795,8 +799,8 @@ html, body {
 
 .guide-card {
   background: rgba(7, 15, 34, 0.85);
-  border: 1px solid rgba(0, 240, 255, 0.28);
-  border-radius: 10px;
+  border: 1px solid var(--ui-border-subtle);
+  border-radius: var(--radius-card);
   padding: 14px;
 }
 
@@ -839,8 +843,8 @@ html, body {
 
 .score-breakdown {
   background: rgba(5, 12, 28, 0.85);
-  border: 1px solid rgba(0, 240, 255, 0.25);
-  border-radius: 8px;
+  border: 1px solid var(--ui-border-subtle);
+  border-radius: var(--radius-card);
   padding: 10px 14px;
   font-size: 0.78rem;
   color: var(--text-dim);
