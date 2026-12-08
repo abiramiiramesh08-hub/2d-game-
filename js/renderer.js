@@ -493,13 +493,26 @@ window.CobaltRenderer = (() => {
     ctx.shadowColor = wheel.docked ? "#00f0ff" : "#45c4ff";
     ctx.shadowBlur = wheel.docked ? 16 : 22;
 
-    // Docked pulsing shield ring
+    // Docked idle animation: breathing halo + rotating orbital shield arcs
     if (wheel.docked) {
-      ctx.strokeStyle = "rgba(0, 240, 255, 0.55)";
+      const breath = 0.5 + 0.5 * Math.sin(time * 3.6);
+      const idleRadius = wheel.r + 5 + breath * 2.2;
+
+      ctx.strokeStyle = `rgba(0, 240, 255, ${(0.35 + breath * 0.3).toFixed(2)})`;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(0, 0, wheel.r + 5 + Math.sin(time * 5) * 1.5, 0, Math.PI * 2);
+      ctx.arc(0, 0, idleRadius, 0, Math.PI * 2);
       ctx.stroke();
+
+      ctx.save();
+      ctx.rotate(time * 1.6);
+      ctx.setLineDash([7, 7]);
+      ctx.strokeStyle = `rgba(140, 248, 255, ${(0.45 + breath * 0.35).toFixed(2)})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, idleRadius + 3.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // Subtle start-movement ripple ring
@@ -523,9 +536,10 @@ window.CobaltRenderer = (() => {
     ctx.arc(0, 0, wheel.r, 0, Math.PI * 2);
     ctx.fill();
 
-    // Rotating inner spokes
+    // Rotating inner spokes (subtle idle gyroscopic sway when docked)
     ctx.shadowBlur = 0;
-    ctx.rotate(wheel.spin);
+    const idleSway = wheel.docked ? Math.sin(time * 2.2) * 0.14 : 0;
+    ctx.rotate(wheel.spin + idleSway);
     ctx.strokeStyle = "#041229";
     ctx.lineWidth = 2;
     for (let i = 0; i < 4; i++) {
@@ -536,9 +550,10 @@ window.CobaltRenderer = (() => {
       ctx.stroke();
     }
 
+    const corePulse = wheel.docked ? 3 + Math.sin(time * 4) * 0.7 : 3;
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.arc(0, 0, 3, 0, Math.PI * 2);
+    ctx.arc(0, 0, corePulse, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
