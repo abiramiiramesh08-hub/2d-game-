@@ -99,7 +99,7 @@ html, body {
 
 .hud-title-block .phase-rule {
   font-size: 0.74rem;
-  color: var(--text-dim);
+  color: #c7defa;
 }
 
 .label {
@@ -110,15 +110,27 @@ html, body {
   display: block;
 }
 
+.hud .label,
+.control-bar .kit-label {
+  color: #a8d4ff;
+  font-weight: 700;
+}
+
 .value {
   font-family: "Consolas", "Courier New", monospace;
   font-weight: 700;
   font-size: 1rem;
-  color: var(--text);
+  color: #ffffff;
+}
+
+#hud-score {
+  color: #ffe066;
+  text-shadow: 0 0 10px rgba(255, 212, 71, 0.45);
 }
 
 .value.cyan {
-  color: var(--cyan);
+  color: #5cf7ff;
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.35);
 }
 
 .territory-meter {
