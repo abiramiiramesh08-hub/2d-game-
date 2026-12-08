@@ -527,12 +527,16 @@ html, body {
   background-clip: text;
   color: transparent;
   text-shadow: 0 0 28px rgba(0, 240, 255, 0.35);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.75))
+    drop-shadow(0 0 18px rgba(0, 240, 255, 0.5))
+    drop-shadow(0 0 36px rgba(29, 111, 255, 0.35));
 }
 
 .game-subtitle {
   font-size: 0.95rem;
   letter-spacing: 4px;
   color: var(--cyan);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65), 0 0 14px rgba(0, 240, 255, 0.45);
   margin-top: 2px;
   margin-bottom: 14px;
 }
