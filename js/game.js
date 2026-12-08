@@ -929,7 +929,7 @@
 
       if (ix !== 0 || iy !== 0) {
         const len = Math.hypot(ix, iy);
-        const dockSpeed = 240;
+        const dockSpeed = 255;
         const stepX = (ix / len) * dockSpeed * dt;
         const stepY = (iy / len) * dockSpeed * dt;
 
