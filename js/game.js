@@ -386,6 +386,26 @@
     }
   }
 
+  function spawnLaunchParticles(x, y, launchAngle) {
+    if (!state) return;
+    const backAngle = launchAngle + Math.PI;
+    for (let i = 0; i < 12; i++) {
+      const spread = (Math.random() - 0.5) * 1.15;
+      const a = backAngle + spread;
+      const sp = 55 + Math.random() * 115;
+      state.particles.push({
+        x: x + Math.cos(backAngle) * 4,
+        y: y + Math.sin(backAngle) * 4,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        r: 1.4 + Math.random() * 2.1,
+        color: i % 3 === 0 ? "#ffffff" : "#5cf7ff",
+        age: 0,
+        life: 0.28 + Math.random() * 0.22
+      });
+    }
+  }
+
   function spawnPopup(x, y, text, color = "#00f0ff") {
     if (!state) return;
     state.popups.push({
@@ -422,7 +442,7 @@
 
     window.CobaltAudio.sfxLaunch();
     w.movePulse = 1.0;
-    spawnParticles(w.x, w.y, "#5cf7ff", 8, 90);
+    spawnLaunchParticles(w.x, w.y, launchAngle);
     syncHUD();
     syncControlBar();
   }
