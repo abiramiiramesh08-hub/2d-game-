@@ -151,17 +151,18 @@ html, body {
 .meter-bar-track {
   position: relative;
   height: 12px;
-  background: #071126;
-  border: 1px solid rgba(74, 96, 133, 0.7);
+  background: #020611;
+  border: 1px solid rgba(91, 114, 153, 0.75);
   border-radius: 999px;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.75);
   overflow: hidden;
 }
 
 .meter-bar-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, var(--cobalt), var(--cyan));
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.7);
+  background: linear-gradient(90deg, #0095ff, #00e5ff 60%, #72f9ff);
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.8);
   transition: width 0.2s ease-out;
 }
 
