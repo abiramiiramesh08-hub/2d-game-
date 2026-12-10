@@ -262,7 +262,17 @@
     syncHUD();
     syncControlBar();
     setMode("PLAYING");
-    showToast(`PHASE ${String(phase.id).padStart(2, "0")}: ${phase.name.toUpperCase()}`, "info", 2.2);
+
+    const ptEl = $("phase-transition");
+    $("pt-badge").textContent = `PHASE ${String(phase.id).padStart(2, "0")} / 20`;
+    $("pt-title").textContent = phase.name;
+    $("pt-rule").textContent = phase.ruleSummary;
+    ptEl.classList.remove("hidden");
+    ptEl.style.animation = "none";
+    void ptEl.offsetWidth;
+    ptEl.style.animation = "";
+    if (window._ptTimeout) clearTimeout(window._ptTimeout);
+    window._ptTimeout = setTimeout(() => ptEl.classList.add("hidden"), 1650);
   }
 
   function syncControlBar() {

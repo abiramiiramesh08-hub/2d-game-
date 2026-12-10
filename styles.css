@@ -334,6 +334,59 @@ html, body {
   box-shadow: 0 0 18px rgba(255, 56, 100, 0.45);
 }
 
+/* ================= PHASE TRANSITION ================= */
+@keyframes phaseTransitionInOut {
+  0% { opacity: 0; transform: scale(0.95); }
+  16% { opacity: 1; transform: scale(1); }
+  76% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.03); }
+}
+
+.phase-transition {
+  position: absolute;
+  inset: 8px;
+  border-radius: 6px;
+  background: radial-gradient(circle at 50% 50%, rgba(8, 22, 50, 0.88), rgba(2, 6, 18, 0.92));
+  border: 1px solid var(--ui-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 20px;
+  pointer-events: none;
+  z-index: 12;
+  animation: phaseTransitionInOut 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pt-badge {
+  font-family: "Consolas", monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  color: var(--cyan);
+  background: rgba(0, 240, 255, 0.12);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-card);
+  padding: 4px 12px;
+}
+
+.pt-title {
+  font-size: 1.9rem;
+  font-weight: 900;
+  letter-spacing: 2.5px;
+  color: #ffffff;
+  text-shadow: 0 0 22px rgba(0, 240, 255, 0.55);
+  text-transform: uppercase;
+}
+
+.pt-rule {
+  font-size: 0.9rem;
+  color: #b8dcff;
+  max-width: 480px;
+}
+
 /* ================= CONTROL BAR ================= */
 .control-bar {
   width: 100%;
