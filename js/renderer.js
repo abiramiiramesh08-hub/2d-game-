@@ -407,9 +407,31 @@ window.CobaltRenderer = (() => {
     ctx.shadowBlur = 0;
 
     // 16. Outer Cobalt Alloy Perimeter Rail Frame
-    ctx.strokeStyle = "#00f0ff";
+    ctx.strokeStyle = state.damageFlash > 0.2 ? "#ff3864" : "#00f0ff";
     ctx.lineWidth = 3;
     ctx.strokeRect(1.5, 1.5, WIDTH - 3, HEIGHT - 3);
+
+    // Damage impact shockwave & crimson edge vignette flash
+    if (state.damageFlash > 0) {
+      ctx.save();
+      const vig = ctx.createRadialGradient(
+        WIDTH * 0.5, HEIGHT * 0.5, WIDTH * 0.22,
+        WIDTH * 0.5, HEIGHT * 0.5, WIDTH * 0.68
+      );
+      vig.addColorStop(0, "rgba(255, 56, 100, 0)");
+      vig.addColorStop(1, `rgba(255, 56, 100, ${(state.damageFlash * 0.34).toFixed(3)})`);
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      if (state.damagePos) {
+        ctx.strokeStyle = `rgba(255, 92, 130, ${(state.damageFlash * 0.85).toFixed(3)})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(state.damagePos.x, state.damagePos.y, 12 + (1 - state.damageFlash) * 46, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     // Corner industrial anchors
     const corners = [[6, 6], [WIDTH - 6, 6], [6, HEIGHT - 6], [WIDTH - 6, HEIGHT - 6]];

@@ -243,6 +243,8 @@
       loopRebounds: 0,
       loopsCompleted: 0,
       shake: 0,
+      damageFlash: 0,
+      damagePos: { x: WIDTH * 0.5, y: HEIGHT * 0.5 },
       particles: [],
       popups: []
     };
@@ -550,9 +552,12 @@
     if (state.wheel.docked || state.wheel.invuln > 0) return;
 
     state.lives--;
-    state.shake = 14;
+    state.shake = 16;
+    state.damageFlash = 1.0;
+    state.damagePos = { x: state.wheel.x, y: state.wheel.y };
     window.CobaltAudio.sfxHit();
-    spawnParticles(state.wheel.x, state.wheel.y, "#ff3864", 24, 210);
+    spawnParticles(state.wheel.x, state.wheel.y, "#ff3864", 26, 220);
+    spawnPopup(state.wheel.x, state.wheel.y - 14, "-1 SHIELD!", "#ff6b8b");
     window.CobaltGrid.clearTrail(state.grid);
 
     if (state.lives <= 0) {
@@ -829,6 +834,7 @@
     if (w.trailGrace > 0) w.trailGrace = Math.max(0, w.trailGrace - dt);
     if (w.movePulse > 0) w.movePulse = Math.max(0, w.movePulse - dt * 3.0);
     if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
+    if (state.damageFlash > 0) state.damageFlash = Math.max(0, state.damageFlash - dt * 2.8);
 
     for (const so of state.staticOres) {
       if (so.harvestAnim > 0) so.harvestAnim = Math.max(0, so.harvestAnim - dt * 2.2);
