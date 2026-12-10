@@ -516,6 +516,8 @@
     state.score += gained;
 
     window.CobaltAudio.sfxCapture(res.cellsCaptured);
+    const captureShake = (res.cellsCaptured > 120 ? 5.5 : 3.2) + ((res.harvestedStatic + res.neutralizedMoving) > 0 ? 1.5 : 0);
+    state.shake = Math.max(state.shake, captureShake);
     spawnParticles(state.wheel.x, state.wheel.y, "#00f0ff", 18, 170);
     spawnPopup(state.wheel.x, state.wheel.y - 14, `+${gained} (${res.newPercent.toFixed(1)}%)`, "#5cf7ff");
 
@@ -585,6 +587,7 @@
 
   function completePhase() {
     if (!state) return;
+    state.shake = Math.max(state.shake, 6.5);
     window.CobaltAudio.sfxVictory();
 
     const p = state.phase;
@@ -950,6 +953,7 @@
         wave.timer -= dt;
         if (wave.timer <= 0) {
           wave.state = "ACTIVE";
+          state.shake = Math.max(state.shake, 4.0);
           window.CobaltAudio.sfxTremorActive();
         }
       } else {
@@ -1043,6 +1047,7 @@
             b.flash = 0.24;
             b.hitCooldown = 0.07;
             state.loopRebounds++;
+            state.shake = Math.max(state.shake, 2.2);
             window.CobaltAudio.sfxRebound(state.loopRebounds);
             spawnParticles(hit.x, hit.y, "#ffd447", 10, 140);
             spawnPopup(hit.x, hit.y - 12, `REBOUND ×${state.loopRebounds}`, "#ffd447");
