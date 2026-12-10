@@ -236,13 +236,24 @@ window.CobaltRenderer = (() => {
       ctx.save();
       ctx.translate(cx, cy);
       if (so.harvested) {
-        if (prox > 0.05) {
-          ctx.shadowColor = "#00f0ff";
-          ctx.shadowBlur = 6 + prox * 12;
+        if (so.harvestAnim > 0) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(255, 212, 71, ${(so.harvestAnim * 0.85).toFixed(2)})`;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 10 + (1 - so.harvestAnim) * 22, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
         }
+        if (prox > 0.05 || so.harvestAnim > 0) {
+          ctx.shadowColor = so.harvestAnim > 0 ? "#ffd447" : "#00f0ff";
+          ctx.shadowBlur = 6 + prox * 12 + (so.harvestAnim || 0) * 14;
+        }
+        const popScale = so.harvestAnim > 0 ? 1 + so.harvestAnim * 0.45 : 1;
+        ctx.scale(popScale, popScale);
         ctx.rotate(time * 0.6);
         ctx.fillStyle = `rgba(0, 240, 255, ${(0.65 + prox * 0.25).toFixed(2)})`;
-        ctx.strokeStyle = "#9cfaff";
+        ctx.strokeStyle = so.harvestAnim > 0 ? "#ffe58f" : "#9cfaff";
         ctx.lineWidth = 1.5;
         drawCrystal(ctx, 8);
       } else {

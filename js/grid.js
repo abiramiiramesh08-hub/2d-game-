@@ -282,19 +282,24 @@ window.CobaltGrid = (() => {
 
     // Check if any static ores or moving ores were enclosed inside newly captured territory
     let harvestedStatic = 0;
+    const harvestedPositions = [];
     for (const so of staticOres) {
       if (!so.harvested && grid.cells[idx(so.col, so.row)] === CAPTURED) {
         so.harvested = true;
+        so.harvestAnim = 1.0;
         harvestedStatic++;
+        harvestedPositions.push(cellCenter(so.col, so.row));
       }
     }
     let neutralizedMoving = 0;
+    const neutralizedPositions = [];
     for (const mo of movingOres) {
       if (!mo.neutralized) {
         const mc = worldToCell(mo.x, mo.y);
         if (grid.cells[idx(mc.col, mc.row)] === CAPTURED) {
           mo.neutralized = true;
           neutralizedMoving++;
+          neutralizedPositions.push({ x: mo.x, y: mo.y });
         }
       }
     }
@@ -304,7 +309,9 @@ window.CobaltGrid = (() => {
       cellsCaptured: totalNewCells,
       newPercent: getPercent(grid),
       harvestedStatic,
-      neutralizedMoving
+      neutralizedMoving,
+      harvestedPositions,
+      neutralizedPositions
     };
   }
 

@@ -518,6 +518,14 @@
     spawnPopup(state.wheel.x, state.wheel.y - 14, `+${gained} (${res.newPercent.toFixed(1)}%)`, "#5cf7ff");
 
     if (res.harvestedStatic > 0 || res.neutralizedMoving > 0) {
+      for (const pos of (res.harvestedPositions || [])) {
+        spawnParticles(pos.x, pos.y, "#ffd447", 14, 145);
+        spawnPopup(pos.x, pos.y - 10, "+250 ORE!", "#ffd447");
+      }
+      for (const pos of (res.neutralizedPositions || [])) {
+        spawnParticles(pos.x, pos.y, "#ffd447", 16, 165);
+        spawnPopup(pos.x, pos.y - 10, "+400 ORE!", "#ffd447");
+      }
       showToast("COBALT ORE ENCLOSED & NEUTRALIZED!", "info", 1.8);
     }
 
@@ -821,6 +829,10 @@
     if (w.trailGrace > 0) w.trailGrace = Math.max(0, w.trailGrace - dt);
     if (w.movePulse > 0) w.movePulse = Math.max(0, w.movePulse - dt * 3.0);
     if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
+
+    for (const so of state.staticOres) {
+      if (so.harvestAnim > 0) so.harvestAnim = Math.max(0, so.harvestAnim - dt * 2.2);
+    }
 
     // Decay bumper flash & hit cooldown
     for (const b of state.bumpers) {
