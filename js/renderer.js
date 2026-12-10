@@ -406,6 +406,26 @@ window.CobaltRenderer = (() => {
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
 
+    // Celebratory level-complete radial glow & expanding ring
+    if (state.victoryFlash > 0) {
+      ctx.save();
+      const vGrad = ctx.createRadialGradient(
+        WIDTH * 0.5, HEIGHT * 0.5, 30,
+        WIDTH * 0.5, HEIGHT * 0.5, WIDTH * 0.65
+      );
+      vGrad.addColorStop(0, `rgba(255, 212, 71, ${(state.victoryFlash * 0.16).toFixed(3)})`);
+      vGrad.addColorStop(1, `rgba(0, 240, 255, ${(state.victoryFlash * 0.24).toFixed(3)})`);
+      ctx.fillStyle = vGrad;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      ctx.strokeStyle = `rgba(255, 212, 71, ${(state.victoryFlash * 0.85).toFixed(3)})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(WIDTH * 0.5, HEIGHT * 0.5, 36 + (1 - state.victoryFlash) * 260, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // 16. Outer Cobalt Alloy Perimeter Rail Frame
     ctx.strokeStyle = state.damageFlash > 0.2 ? "#ff3864" : "#00f0ff";
     ctx.lineWidth = 3;

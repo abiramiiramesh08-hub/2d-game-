@@ -244,6 +244,7 @@
       loopsCompleted: 0,
       shake: 0,
       damageFlash: 0,
+      victoryFlash: 0,
       damagePos: { x: WIDTH * 0.5, y: HEIGHT * 0.5 },
       particles: [],
       popups: []
@@ -598,6 +599,10 @@
   function completePhase() {
     if (!state) return;
     state.shake = Math.max(state.shake, 6.5);
+    state.victoryFlash = 1.0;
+    spawnParticles(state.wheel.x, state.wheel.y, "#00f0ff", 18, 190);
+    spawnParticles(WIDTH * 0.5, HEIGHT * 0.5, "#ffd447", 24, 240);
+    spawnPopup(WIDTH * 0.5, HEIGHT * 0.44, "PHASE CLEAR!", "#ffd447");
     window.CobaltAudio.sfxVictory();
 
     const p = state.phase;
@@ -1626,6 +1631,22 @@
 
     if (mode === "PLAYING") {
       updatePlaying(dt);
+    } else if (state && ["VICTORY", "GRAND_VICTORY"].includes(mode)) {
+      if (state.victoryFlash > 0) state.victoryFlash = Math.max(0, state.victoryFlash - dt * 1.4);
+      if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 24);
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.age += dt;
+        if (pt.age >= pt.life) state.particles.splice(i, 1);
+      }
+      for (let i = state.popups.length - 1; i >= 0; i--) {
+        const pop = state.popups[i];
+        pop.y += pop.vy * dt;
+        pop.age += dt;
+        if (pop.age >= pop.life) state.popups.splice(i, 1);
+      }
     }
 
     if (state && ["PLAYING", "PAUSED", "VICTORY", "GRAND_VICTORY", "GAMEOVER"].includes(mode)) {
