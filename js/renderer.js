@@ -257,7 +257,9 @@ window.CobaltRenderer = (() => {
         ctx.lineWidth = 1.5;
         drawCrystal(ctx, 8);
       } else {
-        const pulse = 1 + 0.14 * Math.sin(time * 5 + so.col);
+        const pulse = 1 + 0.14 * Math.sin(time * 4.2 + so.col * 0.9 + so.row * 0.6);
+        const bobY = Math.sin(time * 2.6 + so.col * 0.8 + so.row * 0.5) * 1.6;
+        ctx.translate(0, bobY);
         ctx.shadowColor = prox > 0.25 ? "#ff77aa" : "#ff3864";
         ctx.shadowBlur = 12 + prox * 16;
         ctx.fillStyle = `rgba(255, 80, 130, ${(0.18 + prox * 0.24).toFixed(2)})`;
@@ -265,7 +267,7 @@ window.CobaltRenderer = (() => {
         ctx.arc(0, 0, (14 + prox * 4) * pulse, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.rotate(time * 1.1 + so.row);
+        ctx.rotate(time * 0.95 + Math.sin(time * 1.4 + so.col) * 0.18 + so.row);
         ctx.fillStyle = prox > 0.4 ? "#d45bff" : "#b829ff";
         ctx.strokeStyle = prox > 0.4 ? "#ff9ec2" : "#ff6896";
         ctx.lineWidth = 2;
@@ -275,50 +277,63 @@ window.CobaltRenderer = (() => {
     }
 
     // 9. Moving Magnetic Ore Spheres
-    for (const mo of state.movingOres) {
-      if (mo.neutralized) continue;
+    state.movingOres.forEach((mo, idx) => {
+      if (mo.neutralized) return;
+      const phase = idx * 1.85 + mo.r * 0.3;
+      const breathe = 1 + 0.05 * Math.sin(time * 3.4 + phase);
       ctx.save();
       ctx.translate(mo.x, mo.y);
       ctx.shadowColor = "#ff3864";
-      ctx.shadowBlur = 16;
+      ctx.shadowBlur = 14 + 4 * Math.sin(time * 3.4 + phase);
 
-      // Rotating magnetic orbit ring
-      ctx.strokeStyle = "rgba(255, 110, 160, 0.7)";
+      // Dual desynchronized magnetic orbit rings for organic motion
+      ctx.strokeStyle = "rgba(255, 110, 160, 0.68)";
       ctx.lineWidth = 1.5;
       ctx.save();
-      ctx.rotate(time * 3);
+      ctx.rotate(time * 2.4 + phase);
       ctx.beginPath();
-      ctx.ellipse(0, 0, mo.r + 5, mo.r - 2, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, (mo.r + 5) * breathe, Math.max(4, (mo.r - 2) * breathe), 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
-      const oGrad = ctx.createRadialGradient(-3, -3, 2, 0, 0, mo.r);
+      ctx.strokeStyle = "rgba(184, 41, 255, 0.45)";
+      ctx.lineWidth = 1.1;
+      ctx.save();
+      ctx.rotate(-time * 1.7 + phase * 0.7);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, (mo.r + 4) * breathe, Math.max(3, (mo.r - 4) * breathe), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      const rVis = mo.r * breathe;
+      const oGrad = ctx.createRadialGradient(-3, -3, 2, 0, 0, rVis);
       oGrad.addColorStop(0, "#ffd4e5");
       oGrad.addColorStop(0.5, "#ff3864");
       oGrad.addColorStop(1, "#6b0830");
       ctx.fillStyle = oGrad;
       ctx.beginPath();
-      ctx.arc(0, 0, mo.r, 0, Math.PI * 2);
+      ctx.arc(0, 0, rVis, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-    }
+    });
 
     // 10. Boss Core (Phase 20)
     if (state.bossCore) {
       const bc = state.bossCore;
+      const coreBreath = 1 + 0.045 * Math.sin(time * 2.8);
       ctx.save();
       ctx.translate(bc.x, bc.y);
       ctx.shadowColor = "#ff3864";
-      ctx.shadowBlur = 24;
+      ctx.shadowBlur = 22 + 5 * Math.sin(time * 2.8);
 
       // Outer rotating shield rings
       ctx.strokeStyle = "#ffaa2b";
       ctx.lineWidth = 3;
       ctx.save();
-      ctx.rotate(time * 1.4);
+      ctx.rotate(time * 1.4 + Math.sin(time * 0.9) * 0.2);
       ctx.setLineDash([14, 8]);
       ctx.beginPath();
-      ctx.arc(0, 0, bc.r + 10, 0, Math.PI * 2);
+      ctx.arc(0, 0, (bc.r + 10) * coreBreath, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
@@ -332,13 +347,13 @@ window.CobaltRenderer = (() => {
       ctx.stroke();
       ctx.restore();
 
-      const coreGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, bc.r);
+      const coreGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, bc.r * coreBreath);
       coreGrad.addColorStop(0, "#ffffff");
       coreGrad.addColorStop(0.35, "#ff5588");
       coreGrad.addColorStop(1, "#45062b");
       ctx.fillStyle = coreGrad;
       ctx.beginPath();
-      ctx.arc(0, 0, bc.r - 2, 0, Math.PI * 2);
+      ctx.arc(0, 0, (bc.r - 2) * coreBreath, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
