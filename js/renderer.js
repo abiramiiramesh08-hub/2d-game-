@@ -283,6 +283,13 @@ window.CobaltRenderer = (() => {
       const breathe = 1 + 0.05 * Math.sin(time * 3.4 + phase);
       ctx.save();
       ctx.translate(mo.x, mo.y);
+
+      // Subtle ground shadow beneath moving ore
+      ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+      ctx.beginPath();
+      ctx.ellipse(0, mo.r * 0.78, mo.r * 0.92, mo.r * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.shadowColor = "#ff3864";
       ctx.shadowBlur = 14 + 4 * Math.sin(time * 3.4 + phase);
 
@@ -558,6 +565,12 @@ window.CobaltRenderer = (() => {
   function drawWheel(ctx, wheel, time) {
     ctx.save();
     ctx.translate(wheel.x, wheel.y);
+
+    // Subtle ground shadow beneath the Boundary Wheel
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    ctx.beginPath();
+    ctx.ellipse(0, wheel.r * 0.78, wheel.r * 0.95, wheel.r * 0.36, 0, 0, Math.PI * 2);
+    ctx.fill();
 
     // Invulnerability blink
     if (wheel.invuln > 0 && Math.floor(time * 16) % 2 === 0) {
