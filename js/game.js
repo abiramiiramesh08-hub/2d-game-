@@ -1352,7 +1352,7 @@
 
     if (e.code === "KeyP") {
       if (mode === "PLAYING") {
-        window.CobaltAudio.sfxClick();
+        window.CobaltAudio.sfxPauseOpen();
         $("pause-phase-label").textContent = `Phase ${state.phase.id} – ${state.phase.name}`;
         setMode("PAUSED");
       } else if (mode === "PAUSED") {
@@ -1461,7 +1461,7 @@
 
   $("btn-pause").addEventListener("click", () => {
     if (mode === "PLAYING" && state) {
-      window.CobaltAudio.sfxClick();
+      window.CobaltAudio.sfxPauseOpen();
       $("pause-phase-label").textContent = `Phase ${state.phase.id} – ${state.phase.name}`;
       setMode("PAUSED");
     } else if (mode === "PAUSED") {

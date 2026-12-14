@@ -123,6 +123,11 @@ window.CobaltAudio = (() => {
     playTone(620, 0.05, "sine", 0.07, 740);
   }
 
+  function sfxPauseOpen() {
+    playTone(523.25, 0.09, "triangle", 0.11, 440);
+    setTimeout(() => playTone(349.23, 0.14, "sine", 0.09, 293.66), 55);
+  }
+
   function startMusic() {
     if (!musicEnabled || musicTimer) return;
     const ac = ensureContext();
@@ -206,6 +211,7 @@ window.CobaltAudio = (() => {
     sfxError,
     sfxVictory,
     sfxGameOver,
-    sfxClick
+    sfxClick,
+    sfxPauseOpen
   };
 })();
