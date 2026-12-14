@@ -3,23 +3,42 @@ window.CobaltRenderer = (() => {
   const { COLS, ROWS, CELL, EMPTY, CAPTURED, OBSTACLE, TRAIL } = window.CobaltGrid;
 
   // Ambient floating magnetic ore particles inside the mine
-  const ambientDust = Array.from({ length: 42 }, () => ({
+  const ambientDust = Array.from({ length: 48 }, () => ({
     x: Math.random() * WIDTH,
     y: Math.random() * HEIGHT,
-    vx: (Math.random() - 0.5) * 14,
-    vy: -6 - Math.random() * 14,
-    r: 1 + Math.random() * 2.1,
+    vx: (Math.random() - 0.5) * 10,
+    vy: -5 - Math.random() * 11,
+    r: 1 + Math.random() * 2.0,
     phase: Math.random() * Math.PI * 2
+  }));
+
+  // Deeper, slower-drifting background cavern micro-orbs for subtle depth
+  const bgDrifters = Array.from({ length: 24 }, (_, i) => ({
+    x: Math.random() * WIDTH,
+    y: Math.random() * HEIGHT,
+    vx: (Math.random() - 0.5) * 4,
+    vy: -2.5 - Math.random() * 4.5,
+    r: 2.8 + Math.random() * 4.2,
+    phase: Math.random() * Math.PI * 2,
+    hue: i % 4 === 0 ? "120, 140, 255" : "0, 210, 255"
   }));
 
   function updateAmbient(dt) {
     for (const p of ambientDust) {
-      p.x += p.vx * dt;
+      p.x += (p.vx + Math.sin(p.phase * 0.65) * 4.5) * dt;
       p.y += p.vy * dt;
-      p.phase += dt * 2.2;
+      p.phase += dt * 1.9;
       if (p.y < -6) { p.y = HEIGHT + 6; p.x = Math.random() * WIDTH; }
       if (p.x < -6) p.x = WIDTH + 6;
       if (p.x > WIDTH + 6) p.x = -6;
+    }
+    for (const d of bgDrifters) {
+      d.x += (d.vx + Math.cos(d.phase * 0.5) * 2.5) * dt;
+      d.y += d.vy * dt;
+      d.phase += dt * 1.1;
+      if (d.y < -12) { d.y = HEIGHT + 12; d.x = Math.random() * WIDTH; }
+      if (d.x < -12) d.x = WIDTH + 12;
+      if (d.x > WIDTH + 12) d.x = -12;
     }
   }
 
@@ -71,9 +90,18 @@ window.CobaltRenderer = (() => {
       ctx.stroke();
     }
 
-    // 3. Ambient magnetic ore dust motes
+    // 3. Slow-drifting deep cavern background particles
+    for (const d of bgDrifters) {
+      const alpha = 0.05 + 0.045 * Math.sin(d.phase);
+      ctx.fillStyle = `rgba(${d.hue}, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Ambient magnetic ore dust motes
     for (const p of ambientDust) {
-      const alpha = 0.22 + 0.25 * Math.sin(p.phase);
+      const alpha = 0.18 + 0.22 * Math.sin(p.phase);
       ctx.fillStyle = `rgba(0, 240, 255, ${alpha.toFixed(2)})`;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
