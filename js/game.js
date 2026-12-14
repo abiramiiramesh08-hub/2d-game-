@@ -1635,6 +1635,15 @@
     } else if (state && ["VICTORY", "GRAND_VICTORY"].includes(mode)) {
       if (state.victoryFlash > 0) state.victoryFlash = Math.max(0, state.victoryFlash - dt * 1.4);
       if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 24);
+      if (mode === "GRAND_VICTORY") {
+        state._grandSparkTimer = (state._grandSparkTimer || 0) - dt;
+        if (state._grandSparkTimer <= 0) {
+          state._grandSparkTimer = 0.55;
+          const sx = 120 + Math.random() * (WIDTH - 240);
+          const sy = 90 + Math.random() * (HEIGHT - 220);
+          spawnParticles(sx, sy, Math.random() < 0.5 ? "#ffd447" : "#00f0ff", 14, 150);
+        }
+      }
       for (let i = state.particles.length - 1; i >= 0; i--) {
         const pt = state.particles[i];
         pt.x += pt.vx * dt;
