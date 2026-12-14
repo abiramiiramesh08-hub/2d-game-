@@ -937,11 +937,26 @@
       if (pop.age >= pop.life) state.popups.splice(i, 1);
     }
 
-    // Update Moving Ores
-    for (const mo of state.movingOres) {
+    // Update Moving Ores with subtle speed & directional drift for smoother motion
+    for (let mi = 0; mi < state.movingOres.length; mi++) {
+      const mo = state.movingOres[mi];
       if (mo.neutralized) continue;
-      mo.x += mo.vx * dt;
-      mo.y += mo.vy * dt;
+      if (mo.driftPhase === undefined) mo.driftPhase = mi * 2.1;
+      mo.driftPhase += dt * 1.9;
+
+      // Slight smooth directional steering variation
+      const turn = Math.sin(mo.driftPhase) * 0.22 * dt;
+      const cosT = Math.cos(turn);
+      const sinT = Math.sin(turn);
+      const nvx = mo.vx * cosT - mo.vy * sinT;
+      const nvy = mo.vx * sinT + mo.vy * cosT;
+      mo.vx = nvx;
+      mo.vy = nvy;
+
+      // Slight smooth speed modulation
+      const speedScale = 1 + 0.08 * Math.cos(mo.driftPhase * 1.35);
+      mo.x += mo.vx * speedScale * dt;
+      mo.y += mo.vy * speedScale * dt;
 
       if (mo.x < mo.r + 2) { mo.x = mo.r + 2; mo.vx = Math.abs(mo.vx); }
       if (mo.x > WIDTH - mo.r - 2) { mo.x = WIDTH - mo.r - 2; mo.vx = -Math.abs(mo.vx); }
