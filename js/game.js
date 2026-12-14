@@ -228,6 +228,7 @@
         trailGrace: 0,
         movePulse: 0,
         wasMoving: false,
+        moveBlend: 0,
         aimAngle: Math.PI * 0.35,
         lastDockX: WIDTH * 0.5,
         lastDockY: 10,
@@ -852,6 +853,8 @@
     if (w.invuln > 0) w.invuln = Math.max(0, w.invuln - dt);
     if (w.trailGrace > 0) w.trailGrace = Math.max(0, w.trailGrace - dt);
     if (w.movePulse > 0) w.movePulse = Math.max(0, w.movePulse - dt * 3.0);
+    const isMovingNow = !w.docked || w.wasMoving;
+    w.moveBlend += ((isMovingNow ? 1 : 0) - w.moveBlend) * Math.min(1, dt * 8.5);
     if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
     if (state.damageFlash > 0) state.damageFlash = Math.max(0, state.damageFlash - dt * 2.8);
 

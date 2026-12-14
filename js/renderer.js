@@ -573,30 +573,39 @@ window.CobaltRenderer = (() => {
   }
 
   function drawWheel(ctx, wheel, time) {
+    const runWeight = Math.max(0, Math.min(1, wheel.moveBlend || 0));
+    const idleWeight = 1 - runWeight;
+    const breathPhase = Math.sin(time * 3.2);
+    const breathScale = 1 + idleWeight * 0.045 * breathPhase;
+    const breathY = idleWeight * Math.sin(time * 2.4) * 1.1;
+
     ctx.save();
     ctx.translate(wheel.x, wheel.y);
 
-    // Subtle ground shadow beneath the Boundary Wheel
+    // Subtle ground shadow beneath the Boundary Wheel (softly reacts to breathing float)
     ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
     ctx.beginPath();
-    ctx.ellipse(0, wheel.r * 0.78, wheel.r * 0.95, wheel.r * 0.36, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, wheel.r * 0.78, wheel.r * (0.95 - idleWeight * 0.04 * breathPhase), wheel.r * 0.36, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.translate(0, breathY);
+    ctx.scale(breathScale, breathScale);
 
     // Invulnerability blink
     if (wheel.invuln > 0 && Math.floor(time * 16) % 2 === 0) {
       ctx.globalAlpha = 0.45;
     }
 
-    // Outer glow halo
-    ctx.shadowColor = wheel.docked ? "#00f0ff" : "#45c4ff";
-    ctx.shadowBlur = wheel.docked ? 16 : 22;
+    // Outer glow halo smoothly blended between idle and running
+    ctx.shadowColor = runWeight > 0.5 ? "#45c4ff" : "#00f0ff";
+    ctx.shadowBlur = 16 + runWeight * 7;
 
-    // Docked idle animation: breathing halo + rotating orbital shield arcs
-    if (wheel.docked) {
+    // Docked idle animation: breathing halo + rotating orbital shield arcs (fades smoothly into running)
+    if (idleWeight > 0.02) {
       const breath = 0.5 + 0.5 * Math.sin(time * 3.6);
       const idleRadius = wheel.r + 5 + breath * 2.2;
 
-      ctx.strokeStyle = `rgba(0, 240, 255, ${(0.35 + breath * 0.3).toFixed(2)})`;
+      ctx.strokeStyle = `rgba(0, 240, 255, ${((0.35 + breath * 0.3) * idleWeight).toFixed(3)})`;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(0, 0, idleRadius, 0, Math.PI * 2);
@@ -605,10 +614,23 @@ window.CobaltRenderer = (() => {
       ctx.save();
       ctx.rotate(time * 1.6);
       ctx.setLineDash([7, 7]);
-      ctx.strokeStyle = `rgba(140, 248, 255, ${(0.45 + breath * 0.35).toFixed(2)})`;
+      ctx.strokeStyle = `rgba(140, 248, 255, ${((0.45 + breath * 0.35) * idleWeight).toFixed(3)})`;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.arc(0, 0, idleRadius + 3.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Running speed-aura ring (fades smoothly in when moving)
+    if (runWeight > 0.02) {
+      ctx.save();
+      ctx.rotate(-time * 4.5);
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = `rgba(92, 247, 255, ${(0.5 * runWeight).toFixed(3)})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, wheel.r + 3.5, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -634,9 +656,9 @@ window.CobaltRenderer = (() => {
     ctx.arc(0, 0, wheel.r, 0, Math.PI * 2);
     ctx.fill();
 
-    // Rotating inner spokes (subtle idle gyroscopic sway when docked)
+    // Rotating inner spokes (idle gyroscopic sway smoothly attenuates as wheel runs)
     ctx.shadowBlur = 0;
-    const idleSway = wheel.docked ? Math.sin(time * 2.2) * 0.14 : 0;
+    const idleSway = idleWeight * Math.sin(time * 2.2) * 0.14;
     ctx.rotate(wheel.spin + idleSway);
     ctx.strokeStyle = "#041229";
     ctx.lineWidth = 2;
