@@ -249,7 +249,7 @@ window.CobaltRenderer = (() => {
           ctx.shadowColor = so.harvestAnim > 0 ? "#ffd447" : "#00f0ff";
           ctx.shadowBlur = 6 + prox * 12 + (so.harvestAnim || 0) * 14;
         }
-        const popScale = so.harvestAnim > 0 ? 1 + so.harvestAnim * 0.45 : 1;
+        const popScale = so.harvestAnim > 0 ? 1 + so.harvestAnim * 0.45 : 1 + 0.08 * Math.sin(time * 3.8 + so.col);
         ctx.scale(popScale, popScale);
         ctx.rotate(time * 0.6);
         ctx.fillStyle = `rgba(0, 240, 255, ${(0.65 + prox * 0.25).toFixed(2)})`;
@@ -367,7 +367,7 @@ window.CobaltRenderer = (() => {
 
     // 11. Angled Bumper Walls
     for (const b of state.bumpers) {
-      drawBumper(ctx, b, b === state.hoveredBumper, false);
+      drawBumper(ctx, b, b === state.hoveredBumper, false, true, time);
     }
 
     // Ghost preview for portable bumper placement
@@ -499,7 +499,7 @@ window.CobaltRenderer = (() => {
     ctx.stroke();
   }
 
-  function drawBumper(ctx, bumper, isHovered, isGhost, isValid = true) {
+  function drawBumper(ctx, bumper, isHovered, isGhost, isValid = true, time = 0) {
     const { ax, ay, bx, by } = window.CobaltPhysics.getBumperEndpoints(bumper);
     ctx.save();
     ctx.lineCap = "round";
@@ -518,6 +518,7 @@ window.CobaltRenderer = (() => {
 
     const flash = bumper.flash > 0;
     const isPortable = bumper.portable;
+    const pulse = (isPortable || bumper.rotatable) ? (0.5 + 0.5 * Math.sin(time * 4.2 + bumper.x * 0.02)) : 0;
     const baseColor = flash
       ? "#ffffff"
       : isPortable
@@ -527,7 +528,7 @@ window.CobaltRenderer = (() => {
           : "#4d94ff";
 
     ctx.shadowColor = baseColor;
-    ctx.shadowBlur = flash ? 22 : isHovered ? 16 : 10;
+    ctx.shadowBlur = flash ? 22 : isHovered ? 16 : 10 + pulse * 6;
 
     // Outer neon bumper bar
     ctx.strokeStyle = baseColor;
@@ -546,10 +547,19 @@ window.CobaltRenderer = (() => {
     ctx.lineTo(bx, by);
     ctx.stroke();
 
+    // Subtle pulsing power-up halo around portable bumper hub
+    if (isPortable) {
+      ctx.strokeStyle = `rgba(0, 240, 255, ${(0.25 + pulse * 0.45).toFixed(2)})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(bumper.x, bumper.y, 7 + pulse * 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     // Center hub marker (shows portable or rotatable pivot)
     ctx.fillStyle = isPortable ? "#00f0ff" : bumper.rotatable ? "#ffd447" : "#89b8ff";
     ctx.beginPath();
-    ctx.arc(bumper.x, bumper.y, isHovered ? 5.5 : 4, 0, Math.PI * 2);
+    ctx.arc(bumper.x, bumper.y, (isHovered ? 5.5 : 4) + pulse * 0.8, 0, Math.PI * 2);
     ctx.fill();
 
     // End caps
