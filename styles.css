@@ -260,10 +260,18 @@ html, body {
 }
 
 .icon-btn:active {
-  background: rgba(0, 240, 255, 0.28);
-  border-color: #b8fcff;
+  background: rgba(0, 229, 255, 0.45);
+  border-color: #d8feff;
   color: #ffffff;
-  transform: scale(0.96);
+  transform: translateY(1px) scale(0.93);
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.7), inset 0 0 8px rgba(255, 255, 255, 0.35);
+}
+
+.icon-btn:focus-visible,
+.action-pill:focus-visible,
+.m-btn:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
 }
 
 .icon-btn.muted {
@@ -474,10 +482,11 @@ html, body {
 }
 
 .action-pill:active {
-  background: rgba(0, 240, 255, 0.28);
-  border-color: #b8fcff;
+  background: rgba(0, 229, 255, 0.45);
+  border-color: #d8feff;
   color: #ffffff;
-  transform: scale(0.97);
+  transform: translateY(1px) scale(0.94);
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.65), inset 0 0 8px rgba(255, 255, 255, 0.32);
 }
 
 .action-pill.active {
@@ -494,6 +503,13 @@ html, body {
 
 .action-pill.warn:hover {
   background: rgba(255, 170, 43, 0.2);
+}
+
+.action-pill.warn:active {
+  background: rgba(255, 170, 43, 0.4);
+  border-color: #ffe0a3;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(255, 170, 43, 0.6), inset 0 0 8px rgba(255, 255, 255, 0.28);
 }
 
 .action-pill.small {
@@ -1071,8 +1087,11 @@ html, body {
 }
 
 .m-btn:active {
-  background: rgba(0, 240, 255, 0.28);
-  transform: scale(0.96);
+  background: rgba(0, 229, 255, 0.45);
+  border-color: #d8feff;
+  color: #ffffff;
+  transform: translateY(1px) scale(0.93);
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.65), inset 0 0 8px rgba(255, 255, 255, 0.3);
 }
 
 .m-btn.primary {
