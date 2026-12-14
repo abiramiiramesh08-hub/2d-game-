@@ -462,6 +462,23 @@ window.CobaltRenderer = (() => {
     }
     ctx.globalAlpha = 1;
 
+    // 14b. Brief obstacle collision impact rings
+    if (state.impactRings) {
+      for (const ir of state.impactRings) {
+        const t = ir.age / ir.life;
+        const alpha = Math.max(0, 1 - t);
+        const radius = ir.r + (ir.maxR - ir.r) * t;
+        ctx.save();
+        ctx.strokeStyle = ir.color || "#9ec8ff";
+        ctx.globalAlpha = alpha * 0.85;
+        ctx.lineWidth = 2.2 * (1 - t * 0.5);
+        ctx.beginPath();
+        ctx.arc(ir.x, ir.y, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     // 15. Floating Score / Status Popups
     ctx.font = "bold 14px Consolas, monospace";
     ctx.textAlign = "center";
@@ -642,6 +659,17 @@ window.CobaltRenderer = (() => {
     // Invulnerability blink
     if (wheel.invuln > 0 && Math.floor(time * 16) % 2 === 0) {
       ctx.globalAlpha = 0.45;
+    }
+
+    // Brief white-cyan rim flash on obstacle collision
+    if (wheel.impactFlash > 0) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(wheel.impactFlash * 0.9).toFixed(2)})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, wheel.r + 2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // Outer glow halo smoothly blended between idle and running

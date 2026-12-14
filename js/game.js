@@ -251,6 +251,7 @@
         movePulse: 0,
         wasMoving: false,
         moveBlend: 0,
+        impactFlash: 0,
         aimAngle: Math.PI * 0.35,
         lastDockX: WIDTH * 0.5,
         lastDockY: 10,
@@ -270,6 +271,7 @@
       victoryFlash: 0,
       damagePos: { x: WIDTH * 0.5, y: HEIGHT * 0.5 },
       particles: [],
+      impactRings: [],
       popups: []
     };
 
@@ -899,6 +901,7 @@
     if (w.invuln > 0) w.invuln = Math.max(0, w.invuln - dt);
     if (w.trailGrace > 0) w.trailGrace = Math.max(0, w.trailGrace - dt);
     if (w.movePulse > 0) w.movePulse = Math.max(0, w.movePulse - dt * 3.0);
+    if (w.impactFlash > 0) w.impactFlash = Math.max(0, w.impactFlash - dt * 5.5);
     const isMovingNow = !w.docked || w.wasMoving;
     w.moveBlend += ((isMovingNow ? 1 : 0) - w.moveBlend) * Math.min(1, dt * 8.5);
     if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
@@ -929,6 +932,11 @@
       pt.y += pt.vy * dt;
       pt.age += dt;
       if (pt.age >= pt.life) state.particles.splice(i, 1);
+    }
+    for (let i = state.impactRings.length - 1; i >= 0; i--) {
+      const ir = state.impactRings[i];
+      ir.age += dt;
+      if (ir.age >= ir.life) state.impactRings.splice(i, 1);
     }
     for (let i = state.popups.length - 1; i >= 0; i--) {
       const pop = state.popups[i];
@@ -1126,10 +1134,12 @@
           if (hit) {
             b.flash = 0.24;
             b.hitCooldown = 0.07;
+            w.impactFlash = 0.85;
             state.loopRebounds++;
             state.shake = Math.max(state.shake, 2.2);
             window.CobaltAudio.sfxRebound(state.loopRebounds);
             spawnParticles(hit.x, hit.y, "#ffd447", 10, 140);
+            state.impactRings.push({ x: hit.x, y: hit.y, r: 5, maxR: 30, color: "#ffd447", age: 0, life: 0.26 });
             spawnPopup(hit.x, hit.y - 12, `REBOUND ×${state.loopRebounds}`, "#ffd447");
             break;
           }
@@ -1139,8 +1149,11 @@
         for (const rect of state.wallRects) {
           const hit = window.CobaltPhysics.resolveWheelRect(w, rect);
           if (hit) {
+            w.impactFlash = 1.0;
+            state.shake = Math.max(state.shake, 1.8);
             window.CobaltAudio.sfxWallBounce();
-            spawnParticles(hit.x, hit.y, "#8aa4cc", 6, 95);
+            spawnParticles(hit.x, hit.y, "#9ec8ff", 9, 115);
+            state.impactRings.push({ x: hit.x, y: hit.y, r: 4, maxR: 26, color: "#9ec8ff", age: 0, life: 0.24 });
             break;
           }
         }
