@@ -149,11 +149,33 @@
       if (unlocked) {
         card.addEventListener("click", () => {
           window.CobaltAudio.sfxClick();
-          startPhase(p.id);
+          transitionToPhase(p.id);
         });
       }
       container.appendChild(card);
     }
+  }
+
+  let isTransitioning = false;
+
+  function transitionToPhase(phaseNum) {
+    if (isTransitioning) return;
+    const fadeEl = $("level-fade");
+    if (!fadeEl) {
+      startPhase(phaseNum);
+      return;
+    }
+    isTransitioning = true;
+    fadeEl.classList.add("active");
+    setTimeout(() => {
+      startPhase(phaseNum);
+      requestAnimationFrame(() => {
+        fadeEl.classList.remove("active");
+        setTimeout(() => {
+          isTransitioning = false;
+        }, 250);
+      });
+    }, 240);
   }
 
   function startPhase(phaseNum) {
@@ -1392,7 +1414,7 @@
     if (e.code === "KeyR") {
       if (["PLAYING", "PAUSED", "GAMEOVER", "VICTORY"].includes(mode)) {
         window.CobaltAudio.sfxClick();
-        startPhase(currentPhaseNum);
+        transitionToPhase(currentPhaseNum);
       }
       return;
     }
@@ -1438,7 +1460,7 @@
     window.CobaltAudio.ensureContext();
     window.CobaltAudio.sfxClick();
     const target = Math.min(20, saveData.highestUnlocked || 1);
-    startPhase(target);
+    transitionToPhase(target);
   });
 
   $("btn-open-levels").addEventListener("click", () => {
@@ -1499,7 +1521,7 @@
 
   $("btn-restart").addEventListener("click", () => {
     window.CobaltAudio.sfxClick();
-    startPhase(currentPhaseNum);
+    transitionToPhase(currentPhaseNum);
   });
 
   $("btn-resume").addEventListener("click", () => {
@@ -1509,7 +1531,7 @@
 
   $("btn-pause-restart").addEventListener("click", () => {
     window.CobaltAudio.sfxClick();
-    startPhase(currentPhaseNum);
+    transitionToPhase(currentPhaseNum);
   });
 
   $("btn-pause-levels").addEventListener("click", () => {
@@ -1526,12 +1548,12 @@
 
   $("btn-next-phase").addEventListener("click", () => {
     window.CobaltAudio.sfxClick();
-    startPhase(Math.min(20, currentPhaseNum + 1));
+    transitionToPhase(Math.min(20, currentPhaseNum + 1));
   });
 
   $("btn-victory-replay").addEventListener("click", () => {
     window.CobaltAudio.sfxClick();
-    startPhase(currentPhaseNum);
+    transitionToPhase(currentPhaseNum);
   });
 
   $("btn-victory-levels").addEventListener("click", () => {
@@ -1542,7 +1564,7 @@
 
   $("btn-grand-play-again").addEventListener("click", () => {
     window.CobaltAudio.sfxClick();
-    startPhase(1);
+    transitionToPhase(1);
   });
 
   $("btn-grand-levels").addEventListener("click", () => {
@@ -1559,7 +1581,7 @@
 
   $("btn-go-retry").addEventListener("click", () => {
     window.CobaltAudio.sfxClick();
-    startPhase(currentPhaseNum);
+    transitionToPhase(currentPhaseNum);
   });
 
   $("btn-go-levels").addEventListener("click", () => {

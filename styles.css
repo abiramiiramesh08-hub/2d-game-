@@ -408,6 +408,21 @@ html, body {
   max-width: 480px;
 }
 
+.level-fade {
+  position: fixed;
+  inset: 0;
+  background: #010308;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 50;
+  transition: opacity 0.24s ease-in-out;
+}
+
+.level-fade.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 /* ================= CONTROL BAR ================= */
 .control-bar {
   width: 100%;
