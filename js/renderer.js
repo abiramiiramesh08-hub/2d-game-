@@ -403,14 +403,34 @@ window.CobaltRenderer = (() => {
     // 13. Boundary Wheel
     drawWheel(ctx, state.wheel, time);
 
-    // 14. Spark & Capture Particles
+    // 14. Spark, Sparkle & Capture Particles
     for (const p of state.particles) {
       const alpha = Math.max(0, 1 - p.age / p.life);
       ctx.fillStyle = p.color;
       ctx.globalAlpha = alpha;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
+      if (p.sparkle) {
+        const twinkle = 0.55 + 0.45 * Math.sin(p.age * 24);
+        const s = p.r * twinkle * (1 - (p.age / p.life) * 0.4);
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot || 0) + p.age * (p.rotSpeed || 4));
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.lineTo(s * 0.28, -s * 0.28);
+        ctx.lineTo(s, 0);
+        ctx.lineTo(s * 0.28, s * 0.28);
+        ctx.lineTo(0, s);
+        ctx.lineTo(-s * 0.28, s * 0.28);
+        ctx.lineTo(-s, 0);
+        ctx.lineTo(-s * 0.28, -s * 0.28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
 

@@ -421,6 +421,28 @@
     }
   }
 
+  function spawnCollectSparkles(x, y) {
+    if (!state) return;
+    const colors = ["#ffd447", "#ffffff", "#5cf7ff"];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+      const sp = 28 + Math.random() * 68;
+      state.particles.push({
+        x: x + (Math.random() - 0.5) * 10,
+        y: y + (Math.random() - 0.5) * 10,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 12,
+        r: 4 + Math.random() * 3.5,
+        color: colors[i % colors.length],
+        sparkle: true,
+        rot: Math.random() * Math.PI,
+        rotSpeed: (Math.random() - 0.5) * 8,
+        age: 0,
+        life: 0.42 + Math.random() * 0.28
+      });
+    }
+  }
+
   function spawnPopup(x, y, text, color = "#00f0ff") {
     if (!state) return;
     state.popups.push({
@@ -537,10 +559,12 @@
     if (res.harvestedStatic > 0 || res.neutralizedMoving > 0) {
       for (const pos of (res.harvestedPositions || [])) {
         spawnParticles(pos.x, pos.y, "#ffd447", 14, 145);
+        spawnCollectSparkles(pos.x, pos.y);
         spawnPopup(pos.x, pos.y - 10, "+250 ORE!", "#ffd447");
       }
       for (const pos of (res.neutralizedPositions || [])) {
         spawnParticles(pos.x, pos.y, "#ffd447", 16, 165);
+        spawnCollectSparkles(pos.x, pos.y);
         spawnPopup(pos.x, pos.y - 10, "+400 ORE!", "#ffd447");
       }
       showToast("COBALT ORE ENCLOSED & NEUTRALIZED!", "info", 1.8);
