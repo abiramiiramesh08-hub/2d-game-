@@ -319,6 +319,7 @@
 
     const livesEl = $("hud-lives");
     livesEl.innerHTML = "";
+    livesEl.classList.toggle("low-health", state.lives === 1);
     for (let i = 0; i < 3; i++) {
       const pip = document.createElement("span");
       pip.className = "life-pip" + (i >= state.lives ? " lost" : "");
